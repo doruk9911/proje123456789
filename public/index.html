@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BlokBilim · Basınç Adası</title>
+  <meta name="description" content="8. sınıf Fen Bilimleri konularını bloklu bir macera oyunuyla keşfet. İlk dünya: Basınç Adası.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%235fa83a'/><rect y='5' width='16' height='11' fill='%238b5a2b'/><rect x='3' y='8' width='3' height='3' fill='%236e4521'/><rect x='10' y='11' width='3' height='3' fill='%236e4521'/></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- GİRİŞ -->
+  <section id="scr-login" class="screen active">
+    <div class="logo">
+      <div class="logo-main">BLOK<span>BİLİM</span></div>
+      <div class="logo-sub">Basınç Adası</div>
+    </div>
+    <div class="box login-box">
+      <label for="nick">Rumuzun</label>
+      <input id="nick" maxlength="16" autocomplete="off" placeholder="ör. BuzKıran42">
+      <div class="lbl">Karakter rengin</div>
+      <div id="colors" class="colors"></div>
+      <canvas id="preview" width="90" height="120"></canvas>
+      <button id="btn-enter" class="mcbtn big go">Oyuna Gir ▶</button>
+      <div id="login-err" class="err"></div>
+      <div id="known" class="known"></div>
+    </div>
+    <p class="foot">8. Sınıf Fen Bilimleri · Oynadıkça keşfet!</p>
+  </section>
+
+  <!-- HARİTA -->
+  <section id="scr-map" class="screen">
+    <header class="topbar">
+      <canvas id="avatar" width="44" height="56"></canvas>
+      <div class="who"><b id="pl-name"></b><span>⭐ <b id="pl-total">0</b> puan</span></div>
+      <div class="spacer"></div>
+      <button class="mcbtn small" id="btn-cards">📖 Keşif Defteri</button>
+      <button class="mcbtn small" id="btn-board">🏆 Liderlik</button>
+      <button class="mcbtn small" id="btn-sound">🔊</button>
+      <button class="mcbtn small" id="btn-logout">🚪</button>
+    </header>
+    <div id="units" class="units"></div>
+    <h2 class="world-title">🏝️ Basınç Adası</h2>
+    <div id="levels" class="levels"></div>
+  </section>
+
+  <!-- OYUN -->
+  <section id="scr-game" class="screen">
+    <div class="gbar">
+      <button id="btn-back" class="mcbtn small">← Harita</button>
+      <div id="hud-title"></div>
+      <div id="hud-info"></div>
+    </div>
+    <div class="rotate-hint">📱 Telefonu yan çevirirsen daha rahat oynarsın!</div>
+    <div class="stage"><canvas id="cv" width="960" height="540"></canvas></div>
+    <div id="guide"><div class="gface">🤖<small>Blokbot</small></div><div id="guide-text"></div></div>
+    <div id="controls"></div>
+  </section>
+
+  <!-- SONUÇ -->
+  <section id="scr-result" class="screen">
+    <div class="box result">
+      <h2 id="res-title">Bölüm Tamamlandı!</h2>
+      <div id="res-stars" class="stars"></div>
+      <div class="res-score"><span id="res-score">0</span> puan</div>
+      <div id="res-best" class="res-best"></div>
+      <div id="res-card"></div>
+      <div class="row">
+        <button class="mcbtn" id="res-again">↻ Tekrar Oyna</button>
+        <button class="mcbtn" id="res-map">🗺️ Harita</button>
+        <button class="mcbtn go" id="res-next">Sonraki Bölüm ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- KEŞİF DEFTERİ -->
+  <section id="scr-cards" class="screen">
+    <header class="topbar"><button class="mcbtn small back-map">← Harita</button><h2>📖 Keşif Defteri</h2></header>
+    <p class="hint">Her bölümü bitirdiğinde bir keşif kartı kazanırsın.</p>
+    <div id="cards" class="cards"></div>
+  </section>
+
+  <!-- LİDERLİK -->
+  <section id="scr-board" class="screen">
+    <header class="topbar"><button class="mcbtn small back-map">← Harita</button><h2>🏆 Liderlik Tablosu</h2></header>
+    <p class="hint" id="board-src"></p>
+    <div id="board" class="box board"></div>
+  </section>
+
+</div>
+<script src="js/engine.js"></script>
+<script src="js/levels/kar.js"></script>
+<script src="js/levels/buz.js"></script>
+<script src="js/levels/baraj.js"></script>
+<script src="js/levels/dalis.js"></script>
+<script src="js/levels/balon.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
