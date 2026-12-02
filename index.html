@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Basınç Laboratuvarı</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧪</text></svg>">
+<style>
+:root{--navy:#0d2b45;--sky:#dff1fb;--snow:#fff;--or:#ff6b2c;--teal:#00918f;--yel:#ffc933;--red:#d7263d;--ink:#0d2b45}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sky);color:var(--ink);font:17px/1.5 "Trebuchet MS","Segoe UI",system-ui,sans-serif}
+#app{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:2.6rem;line-height:1.05;margin:.2em 0;font-weight:900;letter-spacing:-.02em}
+h2{margin:.3em 0}
+button{font:inherit;font-weight:800;border:0;border-radius:14px;padding:12px 20px;background:var(--or);color:#fff;cursor:pointer;box-shadow:0 4px 0 #b84410}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #b84410}
+button.ghost{background:#fff;color:var(--navy);box-shadow:0 4px 0 #b9d3e3}
+button:disabled{opacity:.45;cursor:default}
+input[type=text]{font:inherit;padding:12px 14px;border:3px solid var(--navy);border-radius:14px;width:100%;margin:10px 0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.card{background:#fff;border-radius:20px;padding:16px;margin:12px 0;border:3px solid var(--navy)}
+.hero{text-align:center;padding:28px 10px}
+.world h3{margin:0 0 2px}.world p{margin:0 0 10px;opacity:.75}
+.lvls{display:flex;gap:10px;flex-wrap:wrap}
+.lv{background:var(--yel);color:var(--navy);box-shadow:0 4px 0 #c79a12;min-width:82px;text-align:center;padding:10px}
+.lv small{display:block;font-weight:600}
+.lv:disabled{background:#d5dee4;box-shadow:0 4px 0 #b3c0c9}
+.stage{background:#fff;border:3px solid var(--navy);border-radius:20px;overflow:hidden}
+.stage svg{display:block;width:100%;height:auto}
+#hero,#sub,#car{transition:transform 1.2s ease-in-out}
+.mis{font-weight:700;margin:6px 0 10px}
+.ctl label{display:block;margin:10px 0;font-weight:700}
+.ctl b{color:var(--or)}
+input[type=range]{width:100%;accent-color:var(--or);height:30px}
+.ro{background:var(--navy);color:#fff;border-radius:16px;padding:10px 14px;margin:10px 0;font-family:ui-monospace,Consolas,monospace;font-size:.9rem}
+.ro div{margin:2px 0}.ro .big{color:var(--yel);font-size:1.05rem;font-weight:700}
+.gauge{position:relative;height:22px;background:#fff;border:3px solid var(--navy);border-radius:12px;margin:10px 0;overflow:hidden}
+.gauge i{display:block;height:100%;transition:width .2s}.gauge i.ok{background:var(--teal)}.gauge i.bad{background:var(--red)}
+.gauge b{position:absolute;left:50%;top:0;bottom:0;width:4px;background:var(--navy)}
+.go{width:100%;font-size:1.15rem;margin:6px 0}
+.liq{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.liq button{background:#fff;color:var(--navy);box-shadow:0 4px 0 #b9d3e3;padding:8px 14px}
+.liq button.on{background:var(--navy);color:#fff;box-shadow:0 4px 0 #000}
+.bad{color:var(--red)}
+.win{background:var(--yel);border:3px solid var(--navy);border-radius:20px;padding:16px;margin:10px 0}
+.win .stars{font-size:1.8rem}
+.ke{background:#fff;border-radius:14px;padding:10px 14px}
+.hint{background:#fff3c4;border-radius:12px;padding:8px 12px}
+.msg{border-left:6px solid var(--red);background:#fff;padding:8px 12px;border-radius:10px;margin:8px 0}
+ol.lb{margin:0;padding-left:1.4em}ol.lb li.me{font-weight:900;color:var(--or)}
+.rank{display:inline-block;background:var(--navy);color:#fff;border-radius:99px;padding:2px 12px;font-size:.9rem}
+@media (prefers-reduced-motion:reduce){#hero,#sub,#car,.gauge i{transition:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const $=s=>document.querySelector(s),app=$('#app');
+const f=(n,d=1)=>n.toLocaleString('tr-TR',{maximumFractionDigits:d});
+let DB={players:{}};try{DB=JSON.parse(localStorage.getItem('basinc-lab'))||DB}catch(e){}
+const save=()=>{try{localStorage.setItem('basinc-lab',JSON.stringify(DB))}catch(e){}};
+let me=null,name='';
+const total=p=>Object.values(p.prog).reduce((a,b)=>a+b.pts,0);
+const RANKS=[[0,'Basınç Çırağı'],[200,'Laboratuvar Kaşifi'],[500,'Basınç Ustası'],[800,'Pascal’ın Varisi']];
+const rank=t=>RANKS.filter(r=>t>=r[0]).pop()[1];
+const gauge=(r,ok)=>`<div class="gauge"><i class="${ok?'ok':'bad'}" style="width:${Math.min(100,r*50)}%"></i><b></b></div>`;
+
+/* ---------- OYUN VERİLERİ ---------- */
+const LIQ={su:['Su',1000,'#4aa3df'],deniz:['Deniz suyu',1030,'#2b7fbf'],yag:['Zeytinyağı',920,'#e6c04a'],civa:['Cıva',13600,'#9aa5ad']};
+const GAMES=[
+{ad:'Kar Macerası',ikon:'🥾',alt:'Katı basıncı',run:run1,lv:[
+ {k:'sink',m:40,goal:20,lim:15,btn:'Yürü!',mis:'Sırt çantana en az 20 kg yük koy ve kara batmadan karşıya geç. Bu kar en fazla 15 kPa basınca dayanıyor.',hint:'Ağırlığını değiştiremiyorsun ama ayağının yere değen alanını değiştirebilirsin.',ke:'Aynı ağırlıkta, yüzey ne kadar genişse basınç o kadar azalır. Kar ayakkabıları bu yüzden geniştir. P = F ÷ A'},
+ {k:'sink',m:40,goal:30,lim:8,btn:'Yürü!',mis:'Bu kez kar çok yumuşak: sadece 8 kPa taşıyor. En az 30 kg yükle geç!',hint:'Yük artınca kuvvet artar. Basıncı aynı tutmak için yüzeyi de büyütmelisin.',ke:'Basınç hem kuvvetle hem yüzeyle ilgilidir: kuvvet artarsa basınç artar, yüzey artarsa basınç azalır.'},
+ {k:'pierce',F:30,lim:10,btn:'Çak!',mis:'Çiviye 30 N kuvvetle vuruyorsun. Tahta en az 10 MPa basınçta çatlar. Çivinin ucunu ayarla!',hint:'Bu sefer basıncı artırmak istiyorsun. Uç küçülünce ne olur?',ke:'Kuvvet sabitken yüzey küçülürse basınç büyür. Çivi, iğne ve bıçaklar bu yüzden sivridir veya keskindir.'},
+ {k:'pierce',F:12,lim:24,btn:'Çak!',mis:'Elin zayıf: sadece 12 N. Ama bu sert tahta 24 MPa ister. Yapabilir misin?',hint:'Ucu çok küçültmen gerekiyor, kaydırıcıyı en sola yaklaştır.',ke:'Küçük bir kuvvet bile yüzey yeterince küçükse çok büyük basınç oluşturur.'}]},
+{ad:'Derin Dalış',ikon:'🤿',alt:'Sıvı basıncı',run:run2,lv:[
+ {liq:['su'],t:[10,30,50],lim:600,max:70,mis:'Denizaltın 600 kPa basınca dayanır. Üç hazineyi topla ama gövdeyi çatlatma!',hint:'Derinlik arttıkça basınç da artıyor. Gauge’daki çizgiyi geçme.',ke:'Sıvı basıncı derinlikle birlikte artar: P = h × d × g. Barajların tabanı bu yüzden kalın yapılır.'},
+ {liq:['su','deniz','yag'],t:[15,35,56],lim:540,max:70,mis:'Gövde bu kez 540 kPa taşıyor ve 56 m’de hazine var. Hangi sıvıda dalmak işe yarar?',hint:'Aynı derinlikte hangi sıvıda basınç daha az? Sıvıları dene.',ke:'Aynı derinlikte yoğunluğu küçük olan sıvı daha az basınç yapar. Yoğunluk (d) formüldeki çarpanlardan biridir.'},
+ {liq:['civa'],t:[6,12,17],lim:2500,max:25,mis:'Cıva çok ağır bir sıvı! Gövde 2500 kPa taşıyor. Üç hazineyi topla.',hint:'Cıvada basınç çok hızlı artar; yavaş inmelisin.',ke:'Yoğunluğu çok büyük sıvıda (cıva) sığ derinlikte bile çok büyük basınç oluşur.'}]},
+{ad:'Hidrolik Atölye',ikon:'🏗️',alt:'Pascal ilkesi',run:run3,lv:[
+ {W:4000,F:200,e:'🚗',a2:[100,1000],mis:'400 kg’lık arabayı (4000 N) kaldır. Sen en fazla 200 N kuvvet uygulayabiliyorsun.',hint:'Büyük pistonun alanı küçük pistonun alanından kaç kat büyük olmalı?',ke:'Kapalı kaptaki sıvı basıncı her yöne aynen iletir. Küçük kuvvet, büyük pistonda büyür: F₁ ÷ A₁ = F₂ ÷ A₂'},
+ {W:12000,F:150,e:'🚚',a2:[100,1000],mis:'1200 kg’lık kamyonu kaldır. Bu kez sadece 150 N kuvvetin var.',hint:'Alan oranı en az 80 olmalı. Küçük pistonu daralt, büyük pistonu genişlet.',ke:'Alan oranı ne kadar büyükse kuvvet o kadar çok katlanır. Kriko ve araba lifti böyle çalışır.'},
+ {W:30000,F:100,e:'🚌',a2:[100,1000],mis:'3000 kg’lık otobüsü kaldır. Kuvvetin sadece 100 N. Sınırları zorla!',hint:'En küçük ve en büyük pistonu kullanman gerekebilir.',ke:'Hidrolik sistem kuvvetten kazandırır ama enerjiden kazandırmaz: küçük piston çok yol alır, büyük piston az yol alır.'}]}
+];
+
+/* ---------- EKRANLAR ---------- */
+function login(){
+ app.innerHTML=`<div class="hero"><div style="font-size:3.5rem">🧪</div><h1>Basınç Laboratuvarı</h1><p>Karda yürü, denizin dibine dal, arabaları kaldır. Oynadıkça basıncı keşfedeceksin.</p>
+ <div class="card"><label for="nm"><b>Rumuzunu yaz</b> (gerçek adını yazma)</label><input type="text" id="nm" maxlength="16" placeholder="Örn: KarKaplanı" autocomplete="off"><button id="ok" style="width:100%">Oyuna gir</button><p id="er" class="bad" style="margin:6px 0 0"></p></div></div>`;
+ const go=()=>{const v=$('#nm').value.trim();if(v.length<2){$('#er').textContent='Rumuz en az 2 harf olmalı.';return}
+  name=v;DB.players[v]=DB.players[v]||{prog:{}};me=DB.players[v];save();menu()};
+ $('#ok').onclick=go;$('#nm').onkeydown=e=>{if(e.key==='Enter')go()};$('#nm').focus();
+}
+function menu(){
+ const t=total(me);
+ const lb=Object.entries(DB.players).map(([n,p])=>[n,total(p)]).sort((a,b)=>b[1]-a[1]).slice(0,5);
+ app.innerHTML=`<div class="top"><div><b style="font-size:1.3rem">${esc(name)}</b><br><span class="rank">${rank(t)}</span></div><div style="text-align:right"><b style="font-size:1.8rem">${t}</b> puan<br><button class="ghost" id="ch" style="padding:4px 12px;font-size:.85rem">Rumuz değiştir</button></div></div>`+
+ GAMES.map((g,gi)=>`<div class="card world"><h3>${g.ikon} ${g.ad}</h3><p>${g.alt}</p><div class="lvls">`+g.lv.map((l,li)=>{
+  const r=me.prog[gi+'-'+li],open=li==0||me.prog[gi+'-'+(li-1)];
+  return `<button class="lv" data-g="${gi}" data-l="${li}" ${open?'':'disabled'}>${open?'Görev '+(li+1):'🔒'}<small>${r?'⭐'.repeat(r.stars)+' '+r.pts:(open?'Başla':'Kilitli')}</small></button>`}).join('')+`</div></div>`).join('')+
+ `<div class="card"><h3 style="margin:0 0 6px">🏆 Liderlik tablosu</h3><ol class="lb">${lb.map(([n,s])=>`<li class="${n==name?'me':''}">${esc(n)}: ${s}</li>`).join('')}</ol><small>Bu tablo bu cihazdaki oyuncuları gösterir.</small></div>`;
+ $('#ch').onclick=login;
+ document.querySelectorAll('.lv').forEach(b=>b.onclick=()=>play(+b.dataset.g,+b.dataset.l));
+}
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function play(gi,li){
+ const G=GAMES[gi],L=G.lv[li];let fails=0,locked=false;
+ app.innerHTML=`<div class="top"><button class="ghost" id="bk">← Harita</button><div><b>${G.ikon} ${G.ad}</b> Görev ${li+1}/${G.lv.length}</div><div id="fl">Hata: 0</div></div>
+ <p class="mis">${L.mis}</p><div class="stage" id="sc"></div><div id="lq"></div><div class="ctl" id="ctl"></div><div class="ro" id="ro"></div><div id="gz"></div><button class="go" id="go">${L.btn}</button><div id="msg"></div>`;
+ $('#bk').onclick=menu;
+ const x={
+  fail(h){fails++;$('#fl').textContent='Hata: '+fails;$('#msg').innerHTML=`<div class="msg">${h}</div>`+(fails>=2?`<p class="hint">💡 İpucu: ${L.hint}</p>`:'')},
+  say(h){$('#msg').innerHTML=`<div class="msg">${h}</div>`},
+  win(){
+   const pts=Math.max(30,100-25*fails),stars=fails==0?3:fails==1?2:1,k=gi+'-'+li;
+   if(!me.prog[k]||me.prog[k].pts<pts)me.prog[k]={pts,stars};save();
+   $('#go').disabled=true;const nx=li+1<G.lv.length;
+   $('#msg').innerHTML=`<div class="win"><h2>Görev tamam! +${pts} puan</h2><div class="stars">${'⭐'.repeat(stars)}</div><p class="ke"><b>Keşif:</b> ${L.ke}</p><button id="nx">${nx?'Sonraki görev':'Haritaya dön'}</button></div>`;
+   $('#nx').onclick=()=>nx?play(gi,li+1):menu();$('#nx').scrollIntoView({behavior:'smooth',block:'center'});
+  },
+  lock(ms,fn){locked=true;$('#go').disabled=true;setTimeout(()=>{locked=false;$('#go').disabled=false;fn()},ms)}
+ };
+ G.run(L,x);
+}
+const slider=(id,txt,min,max,step,val,unit)=>`<label>${txt}: <b id="v${id}"></b> ${unit}<input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"></label>`;
+
+/* ---------- OYUN 1: KAR / ÇİVİ ---------- */
+function run1(L,x){
+ const sink=L.k=='sink';let a=sink?300:8,ld=0,P=0;
+ $('#ctl').innerHTML=sink?slider('a','Ayak tabanı alanı',100,2000,50,a,'cm²')+slider('l','Sırt çantası yükü',0,40,5,ld,'kg'):slider('a','Çivi ucunun alanı',0.1,10,0.1,a,'mm²');
+ function scene(){
+  if(sink){const w=24+a/2000*160;
+   return `<svg viewBox="0 0 400 210"><rect y="150" width="400" height="60" fill="#f4fbff"/><rect y="150" width="400" height="4" fill="#b9d3e3"/>
+   <g id="hero" style="transform:translate(110px,150px)"><rect x="${-w/2}" y="-9" width="${w}" height="9" rx="3" fill="#ff6b2c"/><rect x="-12" y="-70" width="24" height="62" rx="6" fill="#0d2b45"/><circle cy="-83" r="13" fill="#ffc933"/>${ld?`<rect x="10" y="-64" width="${10+ld*.6}" height="${20+ld*.6}" rx="4" fill="#00918f"/>`:''}</g>
+   <rect id="cv" y="150" width="400" height="0" fill="#f4fbff"/></svg>`}
+  const t=2+a*2.2;
+  return `<svg viewBox="0 0 400 210"><rect y="150" width="400" height="60" fill="#c28a4a"/><path d="M0 165h400M0 185h400" stroke="#a5723a" stroke-width="3"/>
+  <g id="hero" style="transform:translate(200px,150px)"><rect x="-12" y="-70" width="24" height="60" fill="#8a96a3"/><rect x="-22" y="-78" width="44" height="9" rx="3" fill="#5c6773"/><polygon points="-12,-10 12,-10 ${t/2},0 ${-t/2},0" fill="#8a96a3"/><text x="-18" y="-86" font-size="30">🔨</text></g></svg>`;
+ }
+ function upd(){
+  a=+$('#a').value;ld=sink?+$('#l').value:0;$('#va').textContent=f(a);if(sink)$('#vl').textContent=ld;
+  if(sink){const F=(L.m+ld)*10,A=a/1e4;P=F/A/1000;
+   $('#ro').innerHTML=`<div>Kuvvet (ağırlık) = (${L.m} + ${ld}) kg × 10 = ${f(F,0)} N</div><div>Yüzey = ${a} cm² = ${f(A,3)} m²</div><div class="big">Basınç = F ÷ A = ${f(P)} kPa (sınır: ${L.lim})</div>`;
+   $('#gz').innerHTML=gauge(P/L.lim,P<=L.lim);
+  }else{P=L.F/a;
+   $('#ro').innerHTML=`<div>Kuvvet = ${L.F} N</div><div>Uç alanı = ${f(a)} mm²</div><div class="big">Basınç = F ÷ A = ${f(P)} MPa (gerekli: ${L.lim})</div>`;
+   $('#gz').innerHTML=gauge(P/L.lim,P>=L.lim);}
+  $('#sc').innerHTML=scene();
+ }
+ $('#ctl').oninput=upd;upd();
+ $('#go').onclick=()=>{
+  const h=$('#hero');
+  if(sink){
+   if(ld<L.goal)return x.say(`Sırt çantasında en az ${L.goal} kg yük olmalı. Şu an ${ld} kg var.`);
+   if(P<=L.lim){h.style.transform='translate(330px,150px)';x.lock(1400,x.win)}
+   else{h.style.transform='translate(110px,200px)';$('#cv').setAttribute('height',45);x.lock(1400,()=>{x.fail(`Battın! Basınç ${f(P)} kPa, kar ise sadece ${L.lim} kPa taşıyor.`);upd()})}
+  }else{
+   if(P>=L.lim){h.style.transform='translate(200px,190px)';x.lock(1400,x.win)}
+   else{h.style.transform='translate(200px,146px)';x.lock(1000,()=>{x.fail(`Çivi girmedi. Basınç ${f(P)} MPa, tahta için en az ${L.lim} MPa gerekiyor.`);upd()})}
+  }
+ };
+}
+
+/* ---------- OYUN 2: DALIŞ ---------- */
+function run2(L,x){
+ let liq=L.liq[0],d=0,got=[],prev=0;
+ const Y=v=>30+v/L.max*210,press=(dd,l=liq)=>LIQ[l][1]*10*dd/1000;
+ $('#lq').innerHTML=`<div class="liq">`+L.liq.map(k=>`<button data-k="${k}">${LIQ[k][0]} (${LIQ[k][1]} kg/m³)</button>`).join('')+`</div>`;
+ $('#ctl').innerHTML=slider('d','Derinlik',0,L.max,1,0,'m');
+ $('#go').style.display='none';
+ function draw(crash){
+  let s=`<svg viewBox="0 0 400 260"><rect width="400" height="30" fill="#f4fbff"/><rect y="30" width="400" height="230" fill="${LIQ[liq][2]}" opacity=".85"/>`;
+  const st=L.max>30?10:5;for(let v=0;v<=L.max;v+=st)s+=`<line x1="0" x2="14" y1="${Y(v)}" y2="${Y(v)}" stroke="#fff"/><text x="18" y="${Y(v)+4}" font-size="11" fill="#fff">${v} m</text>`;
+  L.t.forEach((t,i)=>s+=`<text x="${320-(i%2)*40}" y="${Y(t)+8}" font-size="24" opacity="${got.includes(t)?.25:1}">💎</text>`);
+  s+=`<g id="sub" style="transform:translate(180px,${Y(d)}px)"><ellipse rx="34" ry="15" fill="#ffc933" stroke="#0d2b45" stroke-width="3"/><rect x="-8" y="-24" width="16" height="12" fill="#ffc933" stroke="#0d2b45" stroke-width="3"/><circle cx="14" r="5" fill="#0d2b45"/><circle cx="0" r="5" fill="#0d2b45"/>${crash?'<text x="-14" y="8" font-size="34">💥</text>':''}</g></svg>`;
+  $('#sc').innerHTML=s;
+ }
+ function upd(crash){
+  const p=press(d);$('#vd').textContent=d;$('#d').value=d;
+  document.querySelectorAll('.liq button').forEach(b=>b.classList.toggle('on',b.dataset.k==liq));
+  $('#ro').innerHTML=`<div>h = ${d} m, d = ${LIQ[liq][1]} kg/m³, g = 10</div><div class="big">P = h × d × g = ${f(p)} kPa (gövde sınırı: ${L.lim})</div><div>💎 Hazine: ${got.length}/${L.t.length}</div>`;
+  $('#gz').innerHTML=gauge(p/L.lim,p<=L.lim);draw(crash);
+ }
+ $('.liq').onclick=e=>{const k=e.target.dataset.k;if(k){liq=k;upd()}};
+ $('#d').oninput=e=>{
+  d=+e.target.value;const p=press(d);
+  if(p>L.lim){const fp=f(p);d=0;prev=0;got=[];upd(true);x.fail(`Gövde çatladı! ${fp} kPa’lık basınç, gövdenin sınırı ${L.lim} kPa. Dalış baştan başlıyor.`);return}
+  const lo=Math.min(prev,d),hi=Math.max(prev,d);L.t.forEach(t=>{if(t>=lo&&t<=hi&&!got.includes(t))got.push(t)});prev=d;upd();
+  if(got.length==L.t.length)x.win();
+ };
+ upd();
+}
+
+/* ---------- OYUN 3: HİDROLİK ---------- */
+function run3(L,x){
+ let a1=10,a2=300,F2=0;
+ $('#ctl').innerHTML=slider('a1','Küçük pistonun alanı',1,20,1,a1,'cm²')+slider('a2','Büyük pistonun alanı',L.a2[0],L.a2[1],50,a2,'cm²');
+ function upd(){
+  a1=+$('#a1').value;a2=+$('#a2').value;$('#va1').textContent=a1;$('#va2').textContent=a2;F2=L.F*a2/a1;
+  $('#ro').innerHTML=`<div>Senin kuvvetin: F₁ = ${L.F} N</div><div class="big">F₂ = F₁ × A₂ ÷ A₁ = ${f(L.F,0)} × ${a2} ÷ ${a1} = ${f(F2,0)} N</div><div>Yük: ${f(L.W,0)} N</div>`;
+  $('#gz').innerHTML=gauge(F2/L.W,F2>=L.W);
+  const wl=14+a1*3,wr=60+a2/1000*120;
+  $('#sc').innerHTML=`<svg viewBox="0 0 400 230"><rect x="${80-wl/2-6}" y="130" width="${wl+12}" height="80" fill="#0d2b45"/><rect x="${290-wr/2-6}" y="130" width="${wr+12}" height="80" fill="#0d2b45"/><rect x="60" y="180" width="250" height="30" fill="#0d2b45"/>
+  <rect x="${80-wl/2}" y="130" width="${wl}" height="80" fill="#4aa3df"/><rect x="${290-wr/2}" y="130" width="${wr}" height="80" fill="#4aa3df"/><rect x="70" y="180" width="230" height="24" fill="#4aa3df"/>
+  <text x="${80-24}" y="86" font-size="14" font-weight="700" fill="#ff6b2c">⬇ ${L.F} N</text><rect x="${80-wl/2}" y="116" width="${wl}" height="14" rx="3" fill="#ff6b2c"/>
+  <g id="car" style="transform:translate(0,0)"><rect x="${290-wr/2}" y="116" width="${wr}" height="14" rx="3" fill="#ff6b2c"/><text x="${290-22}" y="112" font-size="42">${L.e}</text></g></svg>`;
+ }
+ $('#ctl').oninput=upd;upd();
+ $('#go').onclick=()=>{
+  if(F2>=L.W){$('#car').style.transform='translate(0,-55px)';x.lock(1400,x.win)}
+  else x.fail(`Yük kalkmadı. Büyük pistonda ${f(F2,0)} N kuvvet oluştu, yük ${f(L.W,0)} N.`);
+ };
+}
+
+login();
+</script>
+</body>
+</html>
