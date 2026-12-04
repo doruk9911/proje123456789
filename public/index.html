@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>BlokBilim · Basınç Adası</title>
-  <meta name="description" content="8. sınıf Fen Bilimleri konularını bloklu bir macera oyunuyla keşfet. İlk dünya: Basınç Adası.">
+  <title>BlokBilim · Fen Maceraları</title>
+  <meta name="description" content="8. sınıf Fen Bilimleri konularını bloklu bir macera oyunuyla keşfet. Dünyalar: Mevsimler ve İklim, Basınç.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%235fa83a'/><rect y='5' width='16' height='11' fill='%238b5a2b'/><rect x='3' y='8' width='3' height='3' fill='%236e4521'/><rect x='10' y='11' width='3' height='3' fill='%236e4521'/></svg>">
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -15,7 +15,7 @@
   <section id="scr-login" class="screen active">
     <div class="logo">
       <div class="logo-main">BLOK<span>BİLİM</span></div>
-      <div class="logo-sub">Basınç Adası</div>
+      <div class="logo-sub">Fen Maceraları</div>
     </div>
     <div class="box login-box">
       <label for="nick">Rumuzun</label>
@@ -42,7 +42,7 @@
       <button class="mcbtn small" id="btn-logout">🚪</button>
     </header>
     <div id="units" class="units"></div>
-    <h2 class="world-title">🏝️ Basınç Adası</h2>
+    <h2 class="world-title" id="world-title">🏝️ Basınç Adası</h2>
     <div id="levels" class="levels"></div>
   </section>
 
@@ -91,6 +91,9 @@
 
 </div>
 <script src="js/engine.js"></script>
+<script src="js/levels/gunes.js"></script>
+<script src="js/levels/yorunge.js"></script>
+<script src="js/levels/iklim.js"></script>
 <script src="js/levels/kar.js"></script>
 <script src="js/levels/buz.js"></script>
 <script src="js/levels/baraj.js"></script>

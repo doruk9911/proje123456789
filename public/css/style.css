@@ -80,7 +80,8 @@ h2 { margin: 6px 0; text-shadow: 2px 2px 0 #000; }
 .units { display: flex; gap: 6px; overflow-x: auto; margin: 12px 0 4px; padding-bottom: 4px; }
 .unit { flex: 0 0 auto; padding: 8px 10px; background: rgba(0,0,0,.5); border: 2px solid #444; font-size: 13px; color: #999; }
 .unit small { display: block; font-size: 11px; }
-.unit.on { background: #3f8f2a; color: #fff; border-color: #ffd84a; font-weight: bold; }
+.unit.on { background: #3f8f2a; color: #fff; border-color: #2c6a1c; font-weight: bold; cursor: pointer; }
+.unit.sel { border-color: #ffd84a; outline: 2px solid #ffd84a; }
 .world-title { margin: 14px 0 8px; }
 .levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 12px; }
 .level {

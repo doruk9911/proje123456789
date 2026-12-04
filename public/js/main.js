@@ -6,9 +6,9 @@
   const API = '/api/scores';
   const COLORS = ['#e74c3c', '#3aa0ff', '#2ecc71', '#9b59b6', '#f39c12', '#1abc9c', '#ff6fb5', '#34495e'];
   const UNITS = [
-    { name: 'Mevsimler ve İklim', on: false },
+    { name: 'Mevsimler ve İklim', on: true, world: '🌦️ İklim Vadisi' },
     { name: 'DNA ve Genetik Kod', on: false },
-    { name: 'Basınç', on: true },
+    { name: 'Basınç', on: true, world: '🏝️ Basınç Adası' },
     { name: 'Madde ve Endüstri', on: false },
     { name: 'Basit Makineler', on: false },
     { name: 'Enerji Dönüşümleri', on: false },
@@ -20,6 +20,9 @@
   DB.players = DB.players || {};
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) { /* dolu olabilir */ } };
 
+  const uOf = (L) => L.unit || 3;
+  const levelsOf = (u) => G.LEVELS.filter((L) => uOf(L) === u);
+  let curUnit = DB.unit && UNITS[DB.unit - 1] && UNITS[DB.unit - 1].on ? DB.unit : 1;
   let P = null;
   let current = null;
   let chosen = COLORS[1];
@@ -28,7 +31,7 @@
   const total = (p = P) => Object.values(p.scores).reduce((a, b) => a + b, 0);
   const stars = (sc) => (sc >= 900 ? 3 : sc >= 600 ? 2 : sc > 0 ? 1 : 0);
   const starStr = (n) => '★'.repeat(n) + '☆'.repeat(3 - n);
-  const unlocked = (i) => i === 0 || (P.scores[G.LEVELS[i - 1].id] || 0) > 0;
+  const unlocked = (list, i) => i === 0 || (P.scores[list[i - 1].id] || 0) > 0;
 
   function show(id) {
     document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('active', s.id === id));
@@ -100,12 +103,18 @@
     $('#btn-sound').textContent = G.muted ? '🔇' : '🔊';
     const u = $('#units');
     u.innerHTML = '';
-    UNITS.forEach((un, i) => u.appendChild(G.el('div', { class: 'unit' + (un.on ? ' on' : '') }, `${i + 1}. ${un.name}`, un.on ? null : G.el('small', {}, '🔒 Yakında'))));
+    UNITS.forEach((un, i) => {
+      const d = G.el('div', { class: 'unit' + (un.on ? ' on' : '') + (un.on && curUnit === i + 1 ? ' sel' : '') }, `${i + 1}. ${un.name}`, un.on ? null : G.el('small', {}, '🔒 Yakında'));
+      if (un.on) d.addEventListener('click', () => { curUnit = i + 1; DB.unit = curUnit; save(); G.sfx.click(); renderMap(); });
+      u.appendChild(d);
+    });
+    $('#world-title').textContent = UNITS[curUnit - 1].world;
+    const list = levelsOf(curUnit);
     const lv = $('#levels');
     lv.innerHTML = '';
-    G.LEVELS.forEach((L, i) => {
+    list.forEach((L, i) => {
       const best = P.scores[L.id] || 0;
-      const open = unlocked(i);
+      const open = unlocked(list, i);
       const icon = G.el('div', { class: 'licon' });
       icon.style.backgroundImage = `url(${G.tex[L.tile].toDataURL()})`;
       icon.textContent = open ? L.emoji : '🔒';
@@ -166,8 +175,8 @@
     const rc = $('#res-card');
     rc.innerHTML = '';
     rc.appendChild(cardEl(L, newCard));
-    const idx = G.LEVELS.indexOf(L);
-    const next = G.LEVELS[idx + 1];
+    const sameUnit = levelsOf(uOf(L));
+    const next = sameUnit[sameUnit.indexOf(L) + 1];
     $('#res-next').style.display = next ? '' : 'none';
     $('#res-next').onclick = () => next && startLevel(next);
     $('#res-again').onclick = () => startLevel(L);
@@ -187,9 +196,9 @@
   function renderCards() {
     const box = $('#cards');
     box.innerHTML = '';
-    G.LEVELS.forEach((L) => {
+    G.LEVELS.slice().sort((a, b) => uOf(a) - uOf(b) || a.no - b.no).forEach((L) => {
       if (P.cards.includes(L.id)) box.appendChild(cardEl(L, false));
-      else box.appendChild(G.el('div', { class: 'kcard locked' }, G.el('div', { class: 'khead' }, '❓ ???'), G.el('div', { class: 'ktext' }, `${L.no}. bölümü (${L.title}) bitirince açılır.`)));
+      else box.appendChild(G.el('div', { class: 'kcard locked' }, G.el('div', { class: 'khead' }, '❓ ???'), G.el('div', { class: 'ktext' }, `${uOf(L)}. Ünite ${L.no}. bölümü (${L.title}) bitirince açılır.`)));
     });
   }
 
