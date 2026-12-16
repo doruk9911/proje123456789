@@ -2,9 +2,17 @@
 
 8. sınıf Fen Bilimleri için bloklu (piksel) bir macera oyunu. Öğrenci soru-cevap yapmaz:
 deneyerek, yanılarak ve gözlemleyerek oynar, oynadıkça konuyu keşfeder.
-İlk dünya **3. Ünite: Basınç**.
+Dünyalar: **1. Ünite: Mevsimler ve İklim** ve **3. Ünite: Basınç**. Haritadan ünite seçilir.
 
-## Bölümler
+## 1. Ünite: Mevsimler ve İklim (🌦️ İklim Vadisi)
+
+| # | Bölüm | Konu | Oyunda ne yapılıyor? | Ne keşfediliyor? |
+|---|-------|------|----------------------|------------------|
+| 1 | ☀️ Güneş Atölyesi | Işınların geliş açısı | Güneş panelinin eğimi 4 farklı gün için ayarlanır (yaz, kış, ilkbahar, Güney Yarım Küre). | Dik gelen ışık küçük alanı çok ısıtır; kışın eğik ışık yayılır. |
+| 2 | 🌍 Yörünge Yolculuğu | Eksen eğikliği ve mevsimler | Dünya yörüngede gezdirilir, görevlere göre doğru konum bulunur. Gündüz süreleri canlı görülür. | Mevsimlerin sebebi eğik eksendir; yarım küreler zıt mevsim yaşar; ekinoks. |
+| 3 | 🌾 İklim Çiftliği | İklimi etkileyen faktörler | Enlem, yükselti ve kıyı/iç kesim ayarlanıp muz, portakal, patates, buğday yetiştirilir. | Enlem arttıkça ve yükseldikçe sıcaklık düşer (≈6,5°C/1000 m); denizden uzakta yaz-kış farkı artar. |
+
+## 3. Ünite: Basınç (🏝️ Basınç Adası)
 
 | # | Bölüm | Konu | Oyunda ne yapılıyor? | Ne keşfediliyor? |
 |---|-------|------|----------------------|------------------|
@@ -28,7 +36,7 @@ public/                 ← yayınlanan site (derleme gerekmez)
   css/style.css
   js/engine.js          ← çizim, ses, giriş, oyun döngüsü
   js/main.js            ← giriş, harita, puanlar, kartlar, liderlik
-  js/levels/*.js        ← her bölüm ayrı dosya
+  js/levels/*.js        ← her bölüm ayrı dosya (gunes, yorunge, iklim: 1. ünite; kar, buz, baraj, dalis, balon: 3. ünite)
 netlify/functions/scores.mjs   ← ortak liderlik tablosu (Netlify Blobs)
 netlify.toml
 package.json
@@ -62,5 +70,5 @@ Liderlik tablosu Netlify Functions ve Netlify Blobs kullanır. Ücretsiz planda 
 ## Yeni bölüm / ünite eklemek
 
 Her bölüm `js/levels/` altında `G.LEVELS.push({...})` ile kendini kaydeder
-(`id, no, title, topic, emoji, tile, desc, card, create()`). Yeni bir dosya ekleyip
-`index.html` içine `<script>` satırını koymak yeterli. Diğer üniteler haritada "Yakında" olarak duruyor.
+(`id, unit, no, title, topic, emoji, tile, desc, card, create()`; `unit` yazılmazsa 3 sayılır). Yeni bir dosya ekleyip
+`index.html` içine `<script>` satırını koymak yeterli. Yeni bir ünite için `main.js` içindeki `UNITS` listesinde ilgili ünitenin `on: true` ve `world` alanları doldurulur. Diğer üniteler haritada "Yakında" olarak duruyor.
