@@ -7,7 +7,7 @@
   const COLORS = ['#e74c3c', '#3aa0ff', '#2ecc71', '#9b59b6', '#f39c12', '#1abc9c', '#ff6fb5', '#34495e'];
   const UNITS = [
     { id: 'mevsim', name: 'Mevsimler ve İklim', world: '🌍 İklim Gezegeni' },
-    { id: 'dna', name: 'DNA ve Genetik Kod' },
+    { id: 'dna', name: 'DNA ve Genetik Kod', world: '🧬 Gen Vadisi' },
     { id: 'basinc', name: 'Basınç', world: '🏝️ Basınç Adası' },
     { id: 'madde', name: 'Madde ve Endüstri' },
     { id: 'makine', name: 'Basit Makineler' },
@@ -160,6 +160,7 @@
     $('#hud-title').textContent = `${L.emoji} ${L.no}. ${L.title}`;
     G.hudInfo('');
     G.ui.clear();
+    G.stop();
     G.run(L.create());
   }
   $('#btn-back').addEventListener('click', () => { G.stop(); renderMap(); show('scr-map'); });

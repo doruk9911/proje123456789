@@ -2,7 +2,7 @@
 
 8. sınıf Fen Bilimleri için bloklu (piksel) bir macera oyunu. Öğrenci soru-cevap yapmaz:
 deneyerek, yanılarak ve gözlemleyerek oynar, oynadıkça konuyu keşfeder.
-Hazır dünyalar: **1. Ünite: Mevsimler ve İklim** (İklim Gezegeni) ve **3. Ünite: Basınç** (Basınç Adası).
+Hazır dünyalar: **1. Ünite: Mevsimler ve İklim** (İklim Gezegeni), **2. Ünite: DNA ve Genetik Kod** (Gen Vadisi) ve **3. Ünite: Basınç** (Basınç Adası).
 Haritadaki ünite sekmeleriyle dünyalar arasında geçilir.
 
 ## Bölümler
@@ -15,6 +15,16 @@ Haritadaki ünite sekmeleriyle dünyalar arasında geçilir.
 | 2 | 🌍 Eğik Dünya | Mevsimlerin oluşumu | Dünya yörüngede gezdirilir, Kuzey ve Güney köylerine mevsim getirilir, eksen eğikliği sıfırlanır. | Mevsimler eksen eğikliğinden olur, Güneş'e uzaklıktan değil. Yarım kürelerde mevsimler zıttır. |
 | 3 | ⛵ Meltem Kaptanı | Rüzgârın oluşumu | Motorsuz bir tekneyle yelken açılarak balık getirilir, doğru saati beklemek gerekir. | Kara ve deniz farklı ısınır; hava yüksek basınçtan alçak basınca akar (gündüz/gece meltemi). |
 | 4 | 🏭 İklim Köyü | İklim ve iklim değişikliği | Köyün enerjisi 30 yıl yönetilir: kömür, güneş, rüzgâr, orman. Günlük hava ile iklim grafiği izlenir. | Hava durumu ≠ iklim (30-35 yıl), sera gazları küresel ısınmaya yol açar, yenilenebilir enerji çözümdür. |
+
+### 🧬 Gen Vadisi (DNA ve Genetik Kod)
+
+| # | Bölüm | Konu | Oyunda ne yapılıyor? | Ne keşfediliyor? |
+|---|-------|------|----------------------|------------------|
+| 1 | 🧬 DNA Fermuarı | DNA ve eşlenme | Açılan DNA fermuarına uçları uyan nükleotitler takılır (3 kopya, giderek hızlanır). | Nükleotit = fosfat + şeker + baz. A–T, G–C eşleşir. Eşlenme sonunda 2 özdeş DNA oluşur. Nükleotit → gen → DNA → kromozom → çekirdek. |
+| 2 | 🐰 Kalıtım Çiftliği | Kalıtım | Tavşanlar eşleştirilir, çaprazlama tablosu izlenir, siparişlere göre yavru elde edilir. | Baskın/çekinik gen, genotip/fenotip, saf döl/melez; tablo olasılık verir, kesinlik değil. |
+| 3 | 🌸 Değişim Serası | Mutasyon ve modifikasyon | Toprak pH'ı ile ortanca rengi, buz kesesiyle Himalaya tavşanı tüyü değiştirilir; radyasyonla DNA değiştirilir, tohumlar ekilir. | Modifikasyon DNA'yı değiştirmez, kalıtsal değildir. Mutasyon DNA'yı değiştirir, yavruya geçer, çoğu zararlıdır. |
+| 4 | 🦋 Kelebek Ormanı | Adaptasyon ve doğal seçilim | Oyuncu kuş olur, gövdelerdeki güveleri avlar; 8 nesil boyunca topluluk grafiği izlenir, ağaçlar isle kararır. | Ortama uyan (kamufle olan) bireyler hayatta kalıp ürer; özellik nesiller boyunca artar. |
+| 5 | ✂️ Gen Makası | Biyoteknoloji | Kesici enzimle insülin geni kesilir, bakteri plazmidine yerleştirilir, bakteriler çoğaltılıp insülin üretilir. | Genetik mühendisliği, gen aktarımı, insülin üretimi; GDO, klonlama, gen tedavisi ve etik. |
 
 ### 🏝️ Basınç Adası
 

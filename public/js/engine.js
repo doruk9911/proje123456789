@@ -328,7 +328,8 @@
     requestAnimationFrame(frame);
   };
   G.run = function (level) {
-    G.stop();
+    // Not: zamanlayıcılar burada silinmez; bölüm create() içinde G.later kurmuş olabilir.
+    if (G.level && G.level !== level && G.level.destroy) G.level.destroy();
     G.parts = [];
     G.keys = {};
     G.level = level;
