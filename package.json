@@ -1,0 +1,10 @@
+{
+  "name": "blokbilim",
+  "private": true,
+  "version": "1.0.0",
+  "description": "8. sınıf Fen Bilimleri için bloklu eğitim oyunu – Basınç Adası",
+  "type": "module",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.12"
+  }
+}
