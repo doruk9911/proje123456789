@@ -126,7 +126,7 @@
           G.say(`Tam isabet! ✅ ${prodStr} üretildi, artık yok. ${eq} Tepkimenin denklemi: <b>${eqs}</b>`);
           G.later(() => {
             s.r++;
-            s.mols = []; s.before = s.after = null;
+            s.mols = []; s.before = s.after = null; s.fails = 0;
             if (s.r >= ROUNDS.length) startJar();
             else { controls(); G.say(R().say); }
             refresh();
@@ -136,8 +136,20 @@
           const msg = [];
           msg.push(`Ürün: ${prodStr}.`);
           if (left.length) msg.push(`Artan (tepkimeye girmeyen): <b>${left.join(', ')}</b>.`);
-          if (!left.length) msg.push('Hiç artık kalmadı ama ürün sayısı istenen kadar değil.');
-          G.say(`${msg.join(' ')} ${eq} Hazneyi boşalt ↺ ve tekrar dene.`);
+          for (const f in r.need) {
+            const have = c[f] || 0;
+            if (have > r.need[f]) msg.push(`Sipariş <b>${r.need[f]} ${SUB(f)}</b> idi, sen <b>${have}</b> ürettin: <b>fazla!</b> Daha az molekül koy.`);
+            else if (have < r.need[f]) msg.push(`Sipariş <b>${r.need[f]} ${SUB(f)}</b> idi, sen <b>${have}</b> ürettin: <b>eksik!</b>`);
+          }
+          if (!left.length) msg.push('Oran doğru, hiç artık kalmadı 👍 Sadece miktarı ayarla.');
+          s.fails = (s.fails || 0) + 1;
+          const need = {}; for (const f in r.need) SHAPE[f].forEach(([e]) => (need[e] = (need[e] || 0) + r.need[f]));
+          const atomStr = Object.keys(need).map((e) => `${need[e]} ${e}`).join(', ');
+          const ans = Object.keys(r.react).map((f) => `${r.react[f] * 2} ${SUB(f)}`).join(' + ');
+          let tip = '';
+          if (s.fails >= 4) tip = `<br>💡 Cevap: hazneye <b>${ans}</b> koy.`;
+          else if (s.fails >= 2) tip = `<br>💡 İpucu: İstenen ürünlerde toplam <b>${atomStr}</b> atomu var. Atomlar yok olmaz, yoktan var olmaz; hazneye tam bu kadar atom koy.`;
+          G.say(`${msg.join(' ')} ${eq} Hazneyi boşalt ↺ ve tekrar dene.${tip}`);
         }
         refresh();
       }
@@ -279,7 +291,7 @@
         let y = 96;
         for (const f in r.need) {
           const have = s.after ? s.after.mols[f] || 0 : 0;
-          G.text(c, `${r.need[f]} × ${NAME[f]}`, 28, y, { size: 15, color: s.after && have === r.need[f] ? '#7dff8a' : '#fff' });
+          G.text(c, `${r.need[f]} × ${NAME[f]}${s.after && have !== r.need[f] ? `  (sen: ${have})` : ''}`, 28, y, { size: 15, color: !s.after ? '#fff' : have === r.need[f] ? '#7dff8a' : '#ff6b5a' });
           y += 24;
         }
         G.text(c, 'Artık kalmasın! ♻️', 28, y + 4, { size: 13, color: '#ff9a5a' });
